@@ -1,0 +1,170 @@
+<html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Redfall City</title>
+  <style>
+    body {
+      background: #0e0e0e;
+      color: #f2f2f2;
+      font-family: monospace;
+      padding: 20px;
+    }
+    h1 {
+      color: #ff3b3b;
+    }
+    .panel {
+      border: 1px solid #444;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #222;
+      color: #fff;
+      border: 1px solid #555;
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff3b3b;
+    }
+  </style>
+</head>
+<body>
+
+<h1>REDfALL CITY</h1>
+
+<div class="panel" id="story"></div>
+
+<div class="panel" id="stats"></div>
+
+<div class="panel" id="actions"></div>
+
+<script>
+/* ------------------ GAME STATE ------------------ */
+
+const player = {
+  name: "You",
+  skills: {
+    melee: 1,
+    reflex: 1,
+    persuasion: 1,
+    stealth: 1
+  },
+  reputation: 0
+};
+
+const neighborhoods = {
+  Suburbs: { loyalty: 50, status: "Quiet" },
+  Downtown: { loyalty: 50, status: "Tense" },
+  Port: { loyalty: 50, status: "Corrupt" },
+  Highway: { loyalty: 50, status: "Lawless" }
+};
+
+let currentNeighborhood = "Downtown";
+
+/* ------------------ UI ------------------ */
+
+function updateUI(text) {
+  document.getElementById("story").innerText = text;
+  document.getElementById("stats").innerText = getStats();
+  document.getElementById("actions").innerHTML = getActions();
+}
+
+function getStats() {
+  const n = neighborhoods[currentNeighborhood];
+  return `
+LOCATION: ${currentNeighborhood}
+
+LOYALTY: ${n.loyalty}
+STATUS: ${n.status}
+
+SKILLS:
+Melee: ${player.skills.melee}
+Reflex: ${player.skills.reflex}
+Persuasion: ${player.skills.persuasion}
+Stealth: ${player.skills.stealth}
+
+REPUTATION: ${player.reputation}
+`;
+}
+
+/* ------------------ GAME LOGIC ------------------ */
+
+function adjustNeighborhood(amount, skill = null) {
+  const hood = neighborhoods[currentNeighborhood];
+  hood.loyalty += amount;
+  hood.loyalty = Math.max(0, Math.min(100, hood.loyalty));
+
+  if (skill) player.skills[skill]++;
+
+  updateNeighborhoodStatus();
+  updateUI(getNews());
+}
+
+function updateNeighborhoodStatus() {
+  const hood = neighborhoods[currentNeighborhood];
+
+  if (hood.loyalty >= 75) hood.status = "Thriving";
+  else if (hood.loyalty >= 40) hood.status = "Holding On";
+  else hood.status = "Breaking Down";
+}
+
+function getNews() {
+  const hood = neighborhoods[currentNeighborhood];
+
+  if (hood.loyalty >= 75) {
+    return `Local radio praises you. New businesses open in ${currentNeighborhood}. Graffiti reads: "WE REMEMBER."`;
+  } 
+  if (hood.loyalty <= 25) {
+    return `Sirens scream nightly. ${currentNeighborhood} slips into chaos. Someone crossed out your name on a mural.`;
+  }
+
+  return `People whisper your name in ${currentNeighborhood}. No one agrees on what you are yet.`;
+}
+
+/* ------------------ ACTIONS ------------------ */
+
+function getActions() {
+  return `
+<button onclick="adjustNeighborhood(10, 'melee')">
+  Protect the block (Fight Club)
+</button>
+
+<button onclick="adjustNeighborhood(10, 'reflex')">
+  Run street races
+</button>
+
+<button onclick="adjustNeighborhood(5, 'persuasion')">
+  Negotiate with local crews
+</button>
+
+<button onclick="adjustNeighborhood(-10)">
+  Take corporate money and walk away
+</button>
+
+<button onclick="changeNeighborhood()">
+  Move to another neighborhood
+</button>
+`;
+}
+
+function changeNeighborhood() {
+  const keys = Object.keys(neighborhoods);
+  const index = keys.indexOf(currentNeighborhood);
+  currentNeighborhood = keys[(index + 1) % keys.length];
+  updateUI(`You drive through Redfall City. The air feels different in ${currentNeighborhood}.`);
+}
+
+/* ------------------ START GAME ------------------ */
+
+updateUI(
+  "You return to Redfall City for your mentor’s funeral. The streets feel smaller. Meaner. Everyone’s watching to see what you’ll become."
+);
+
+</script>
+
+</body>
+</html>
